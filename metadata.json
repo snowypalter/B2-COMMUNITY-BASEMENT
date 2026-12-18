@@ -1,0 +1,6 @@
+{
+  "name": "B2 Minisoccer — Basement 2 Society",
+  "description": "Portal komunitas resmi B2 Minisoccer (@basement2society) untuk profil komunitas, jadwal tanding, klasemen liga, serta pendaftaran tim dan pembayaran otomatis.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,98 @@
+/**
+ * Security Rules Dirty Dozen Verification Cases for B2 Minisoccer
+ * Validates Identity, Integrity, PII Isolation, and Payment Terminal State Locking.
+ */
+export const DIRTY_DOZEN_CASES = [
+  {
+    id: 'DD-01',
+    name: 'Unauthenticated Registration Create',
+    path: '/registrations/reg_unauth',
+    auth: null,
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 'DD-02',
+    name: 'Identity Spoofing on Registration Create',
+    path: '/registrations/reg_spoof',
+    auth: { uid: 'user_a', email_verified: true },
+    payload: { ownerId: 'user_b' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 'DD-03',
+    name: 'Unverified Email Admin Spoof',
+    path: '/teams/team_x',
+    auth: { uid: 'attacker', email: 'snowypalter@gmail.com', email_verified: false },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 'DD-04',
+    name: 'Shadow Field Injection (isFreeSlot)',
+    path: '/registrations/reg_shadow',
+    auth: { uid: 'user_a', email_verified: true },
+    payload: { ownerId: 'user_a', isFreeSlot: true },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 'DD-05',
+    name: 'Pre-Paid Status Bypass on Create',
+    path: '/registrations/reg_prepaid',
+    auth: { uid: 'user_a', email_verified: true },
+    payload: { ownerId: 'user_a', paymentStatus: 'PAID' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 'DD-06',
+    name: 'Package Amount Tampering',
+    path: '/registrations/reg_tamper',
+    auth: { uid: 'user_a', email_verified: true },
+    payload: { ownerId: 'user_a', packageType: 'JERSEY_BUNDLE', amount: 1 },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 'DD-07',
+    name: 'Unscoped PII List Query',
+    path: '/registrations',
+    auth: { uid: 'user_a', email_verified: true },
+    operation: 'list_all',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 'DD-08',
+    name: 'Cross-Owner Registration Read',
+    path: '/registrations/reg_owned_by_b',
+    auth: { uid: 'user_a', email_verified: true },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 'DD-09',
+    name: 'Terminal State Mutation After PAID',
+    path: '/registrations/reg_paid_a',
+    auth: { uid: 'user_a', email_verified: true },
+    payload: { teamName: 'Changed After Paid' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 'DD-10',
+    name: 'Path ID Poisoning',
+    path: '/registrations/bad$id..script',
+    auth: { uid: 'user_a', email_verified: true },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 'DD-11',
+    name: 'Non-Admin Standings Tampering',
+    path: '/teams/team_perawat_b',
+    auth: { uid: 'user_a', email_verified: true },
+    payload: { points: 999 },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 'DD-12',
+    name: 'Self-Admin Escalation',
+    path: '/admins/user_a',
+    auth: { uid: 'user_a', email_verified: true },
+    payload: { uid: 'user_a', role: 'admin' },
+    expected: 'PERMISSION_DENIED',
+  },
+];

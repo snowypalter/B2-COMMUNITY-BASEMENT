@@ -1,0 +1,170 @@
+{
+  "entities": {
+    "Team": {
+      "title": "Team",
+      "description": "Public tournament team and group standing entry for B2 Minisoccer.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "shortCode": { "type": "string", "minLength": 2, "maxLength": 5 },
+        "category": { "type": "string", "enum": ["Alumni", "S1", "D3", "Profesi", "Umum"], "maxLength": 20 },
+        "group": { "type": "string", "enum": ["A", "B"], "maxLength": 5 },
+        "played": { "type": "integer" },
+        "won": { "type": "integer" },
+        "drawn": { "type": "integer" },
+        "lost": { "type": "integer" },
+        "goalsFor": { "type": "integer" },
+        "goalsAgainst": { "type": "integer" },
+        "goalDifference": { "type": "integer" },
+        "points": { "type": "integer" },
+        "rankOrder": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "name",
+        "shortCode",
+        "category",
+        "group",
+        "played",
+        "won",
+        "drawn",
+        "lost",
+        "goalsFor",
+        "goalsAgainst",
+        "goalDifference",
+        "points",
+        "rankOrder",
+        "updatedAt"
+      ]
+    },
+    "Match": {
+      "title": "Match",
+      "description": "Public match fixture and live score entry for B2 Minisoccer.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "group": { "type": "string", "enum": ["A", "B", "Semifinal", "Final"], "maxLength": 20 },
+        "roundLabel": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "homeTeamCode": { "type": "string", "minLength": 2, "maxLength": 5 },
+        "homeTeamName": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "awayTeamCode": { "type": "string", "minLength": 2, "maxLength": 5 },
+        "awayTeamName": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "homeScore": { "type": "integer" },
+        "awayScore": { "type": "integer" },
+        "kickoffTime": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "matchDate": { "type": "string", "minLength": 4, "maxLength": 30 },
+        "pitch": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "status": { "type": "string", "enum": ["Terjadwal", "Berlangsung", "Selesai"], "maxLength": 20 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "group",
+        "roundLabel",
+        "homeTeamCode",
+        "homeTeamName",
+        "awayTeamCode",
+        "awayTeamName",
+        "homeScore",
+        "awayScore",
+        "kickoffTime",
+        "matchDate",
+        "pitch",
+        "status",
+        "updatedAt"
+      ]
+    },
+    "Registration": {
+      "title": "Registration",
+      "description": "Private team registration and automated payment invoice record (contains captain PII).",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerEmail": { "type": "string", "minLength": 5, "maxLength": 120 },
+        "teamName": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "shortCode": { "type": "string", "minLength": 2, "maxLength": 5 },
+        "category": { "type": "string", "enum": ["Alumni", "S1", "D3", "Profesi", "Umum"], "maxLength": 20 },
+        "captainName": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "whatsapp": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "playerCount": { "type": "integer" },
+        "packageType": { "type": "string", "enum": ["REGULAR", "JERSEY_BUNDLE"], "maxLength": 20 },
+        "amount": { "type": "integer" },
+        "paymentMethod": { "type": "string", "enum": ["QRIS", "VA_BCA", "VA_MANDIRI", "VA_BRI"], "maxLength": 20 },
+        "paymentStatus": { "type": "string", "enum": ["PENDING", "PAID", "EXPIRED"], "maxLength": 20 },
+        "invoiceCode": { "type": "string", "minLength": 6, "maxLength": 40 },
+        "paymentTarget": { "type": "string", "minLength": 6, "maxLength": 160 },
+        "paymentRef": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "ownerEmail",
+        "teamName",
+        "shortCode",
+        "category",
+        "captainName",
+        "whatsapp",
+        "playerCount",
+        "packageType",
+        "amount",
+        "paymentMethod",
+        "paymentStatus",
+        "invoiceCode",
+        "paymentTarget",
+        "paymentRef",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Trusted admin role assignment document keyed by UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "role": { "type": "string", "enum": ["admin"], "maxLength": 20 }
+      },
+      "required": ["uid", "role"]
+    },
+    "ConfirmedTeam": {
+      "title": "ConfirmedTeam",
+      "description": "Public non-PII Confirm to Join team lineup card for the current tournament edition.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "teamName": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "shortCode": { "type": "string", "minLength": 2, "maxLength": 5 },
+        "category": { "type": "string", "enum": ["Alumni", "S1", "D3", "Profesi", "Umum"], "maxLength": 20 },
+        "edition": { "type": "string", "minLength": 2, "maxLength": 20 },
+        "playerCount": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "teamName", "shortCode", "category", "edition", "playerCount", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/teams/{teamId}": {
+      "schema": { "$ref": "#/entities/Team" },
+      "description": "Public standings and team records for B2 Minisoccer."
+    },
+    "/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/Match" },
+      "description": "Public match schedule and score updates for B2 Minisoccer."
+    },
+    "/confirmedTeams/{teamId}": {
+      "schema": { "$ref": "#/entities/ConfirmedTeam" },
+      "description": "Public Confirm to Join team lineup entries without captain PII."
+    },
+    "/registrations/{registrationId}": {
+      "schema": { "$ref": "#/entities/Registration" },
+      "description": "Private team registrations and payment invoices owned by the registering captain."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminMember" },
+      "description": "Admin authorization lookup documents."
+    }
+  }
+}

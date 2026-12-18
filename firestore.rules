@@ -1,0 +1,227 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helper Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'snowypalter@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidTeam(data) {
+      return data.keys().hasAll([
+        'id', 'name', 'shortCode', 'category', 'group',
+        'played', 'won', 'drawn', 'lost',
+        'goalsFor', 'goalsAgainst', 'goalDifference', 'points', 'rankOrder', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'name', 'shortCode', 'category', 'group',
+        'played', 'won', 'drawn', 'lost',
+        'goalsFor', 'goalsAgainst', 'goalDifference', 'points', 'rankOrder', 'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      data.name is string && data.name.size() >= 2 && data.name.size() <= 60 &&
+      data.shortCode is string && data.shortCode.size() >= 2 && data.shortCode.size() <= 5 &&
+      data.category in ['Alumni', 'S1', 'D3', 'Profesi', 'Umum'] &&
+      data.group in ['A', 'B'] &&
+      data.played is int && data.played >= 0 && data.played <= 50 &&
+      data.won is int && data.won >= 0 && data.won <= 50 &&
+      data.drawn is int && data.drawn >= 0 && data.drawn <= 50 &&
+      data.lost is int && data.lost >= 0 && data.lost <= 50 &&
+      data.goalsFor is int && data.goalsFor >= 0 && data.goalsFor <= 500 &&
+      data.goalsAgainst is int && data.goalsAgainst >= 0 && data.goalsAgainst <= 500 &&
+      data.goalDifference is int && data.goalDifference >= -500 && data.goalDifference <= 500 &&
+      data.points is int && data.points >= 0 && data.points <= 200 &&
+      data.rankOrder is int && data.rankOrder >= 1 && data.rankOrder <= 50 &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidMatch(data) {
+      return data.keys().hasAll([
+        'id', 'group', 'roundLabel', 'homeTeamCode', 'homeTeamName',
+        'awayTeamCode', 'awayTeamName', 'homeScore', 'awayScore',
+        'kickoffTime', 'matchDate', 'pitch', 'status', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'group', 'roundLabel', 'homeTeamCode', 'homeTeamName',
+        'awayTeamCode', 'awayTeamName', 'homeScore', 'awayScore',
+        'kickoffTime', 'matchDate', 'pitch', 'status', 'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      data.group in ['A', 'B', 'Semifinal', 'Final'] &&
+      data.roundLabel is string && data.roundLabel.size() >= 2 && data.roundLabel.size() <= 40 &&
+      data.homeTeamCode is string && data.homeTeamCode.size() >= 2 && data.homeTeamCode.size() <= 5 &&
+      data.homeTeamName is string && data.homeTeamName.size() >= 2 && data.homeTeamName.size() <= 60 &&
+      data.awayTeamCode is string && data.awayTeamCode.size() >= 2 && data.awayTeamCode.size() <= 5 &&
+      data.awayTeamName is string && data.awayTeamName.size() >= 2 && data.awayTeamName.size() <= 60 &&
+      data.homeScore is int && data.homeScore >= 0 && data.homeScore <= 99 &&
+      data.awayScore is int && data.awayScore >= 0 && data.awayScore <= 99 &&
+      data.kickoffTime is string && data.kickoffTime.size() >= 3 && data.kickoffTime.size() <= 40 &&
+      data.matchDate is string && data.matchDate.size() >= 4 && data.matchDate.size() <= 30 &&
+      data.pitch is string && data.pitch.size() >= 3 && data.pitch.size() <= 40 &&
+      data.status in ['Terjadwal', 'Berlangsung', 'Selesai'] &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidRegistration(data) {
+      return data.keys().hasAll([
+        'ownerId', 'ownerEmail', 'teamName', 'shortCode', 'category',
+        'captainName', 'whatsapp', 'playerCount', 'packageType', 'amount',
+        'paymentMethod', 'paymentStatus', 'invoiceCode', 'paymentTarget',
+        'paymentRef', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'ownerEmail', 'teamName', 'shortCode', 'category',
+        'captainName', 'whatsapp', 'playerCount', 'packageType', 'amount',
+        'paymentMethod', 'paymentStatus', 'invoiceCode', 'paymentTarget',
+        'paymentRef', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.ownerId) &&
+      data.ownerEmail is string && data.ownerEmail.size() >= 5 && data.ownerEmail.size() <= 120 &&
+      data.teamName is string && data.teamName.size() >= 2 && data.teamName.size() <= 60 &&
+      data.shortCode is string && data.shortCode.size() >= 2 && data.shortCode.size() <= 5 &&
+      data.category in ['Alumni', 'S1', 'D3', 'Profesi', 'Umum'] &&
+      data.captainName is string && data.captainName.size() >= 2 && data.captainName.size() <= 60 &&
+      data.whatsapp is string && data.whatsapp.size() >= 8 && data.whatsapp.size() <= 20 &&
+      data.playerCount is int && data.playerCount >= 7 && data.playerCount <= 14 &&
+      data.packageType in ['REGULAR', 'JERSEY_BUNDLE'] &&
+      ((data.packageType == 'REGULAR' && data.amount == 350000) ||
+       (data.packageType == 'JERSEY_BUNDLE' && data.amount == 750000)) &&
+      data.paymentMethod in ['QRIS', 'VA_BCA', 'VA_MANDIRI', 'VA_BRI'] &&
+      data.paymentStatus in ['PENDING', 'PAID', 'EXPIRED'] &&
+      data.invoiceCode is string && data.invoiceCode.size() >= 6 && data.invoiceCode.size() <= 40 &&
+      data.paymentTarget is string && data.paymentTarget.size() >= 6 && data.paymentTarget.size() <= 160 &&
+      data.paymentRef is string && data.paymentRef.size() <= 80 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidConfirmedTeam(data) {
+      return data.keys().hasAll([
+        'id', 'teamName', 'shortCode', 'category', 'edition', 'playerCount', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'teamName', 'shortCode', 'category', 'edition', 'playerCount', 'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      data.teamName is string && data.teamName.size() >= 2 && data.teamName.size() <= 60 &&
+      data.shortCode is string && data.shortCode.size() >= 2 && data.shortCode.size() <= 5 &&
+      data.category in ['Alumni', 'S1', 'D3', 'Profesi', 'Umum'] &&
+      data.edition is string && data.edition.size() >= 2 && data.edition.size() <= 20 &&
+      data.playerCount is int && data.playerCount >= 7 && data.playerCount <= 14 &&
+      data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // Public standings & teams (No PII)
+    match /teams/{teamId} {
+      allow get: if isValidId(teamId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(teamId) && isValidTeam(incoming()) && incoming().id == teamId && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(teamId) && isValidTeam(incoming()) && incoming().id == existing().id && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(teamId);
+    }
+
+    // Public match schedule & scores (No PII)
+    match /matches/{matchId} {
+      allow get: if isValidId(matchId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(matchId) && isValidMatch(incoming()) && incoming().id == matchId && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(matchId) && isValidMatch(incoming()) && incoming().id == existing().id && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(matchId);
+    }
+
+    // Public Confirm to Join team lineup (No PII)
+    match /confirmedTeams/{teamId} {
+      allow get: if isValidId(teamId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(teamId) && isValidConfirmedTeam(incoming()) && incoming().id == teamId && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(teamId) && isValidConfirmedTeam(incoming()) && incoming().id == existing().id && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(teamId);
+    }
+
+    // Private team registrations & automated payments (Contains PII)
+    match /registrations/{registrationId} {
+      allow get: if isValidId(registrationId) && isVerifiedUser() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isVerifiedUser() && (existing().ownerId == request.auth.uid || isAdmin());
+
+      allow create: if isValidId(registrationId) &&
+        isVerifiedUser() &&
+        isValidRegistration(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().paymentStatus == 'PENDING' &&
+        incoming().paymentRef == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(registrationId) &&
+        isVerifiedUser() &&
+        isValidRegistration(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().ownerEmail == existing().ownerEmail &&
+        incoming().invoiceCode == existing().invoiceCode &&
+        incoming().amount == existing().amount &&
+        incoming().packageType == existing().packageType &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            existing().ownerId == request.auth.uid &&
+            existing().paymentStatus == 'PENDING' &&
+            (
+              // Action: Confirm automated payment
+              (
+                incoming().paymentStatus == 'PAID' &&
+                incoming().paymentRef.size() >= 8 &&
+                incoming().diff(existing()).affectedKeys().hasOnly(['paymentStatus', 'paymentRef', 'updatedAt'])
+              ) ||
+              // Action: Mark invoice expired
+              (
+                incoming().paymentStatus == 'EXPIRED' &&
+                incoming().diff(existing()).affectedKeys().hasOnly(['paymentStatus', 'updatedAt'])
+              )
+            )
+          )
+        );
+
+      allow delete: if isAdmin() && isValidId(registrationId);
+    }
+
+    // Admin registry (read-only for authenticated admins; managed in console)
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isVerifiedUser() && (request.auth.uid == adminId || isAdmin());
+      allow list: if false;
+      allow write: if false;
+    }
+  }
+}
